@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Entry · Journal 2.0{% endblock %}
+{% block content %}
+<p class="breadcrumb"><a href="/">← Back to entries</a></p>
+
+<div class="page-head">
+  <div>
+    <p class="eyebrow">{{ entry.created_at | dt }}</p>
+    <h1>{{ entry.work }}</h1>
+  </div>
+</div>
+
+<div class="grid-2">
+  <section class="card">
+    <h2>Work</h2>
+    <p>{{ entry.work }}</p>
+  </section>
+  <section class="card">
+    <h2>Struggle</h2>
+    <p>{{ entry.struggle }}</p>
+  </section>
+</div>
+
+<section class="card">
+  <h2>Intention</h2>
+  <p>{{ entry.intention }}</p>
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2>Local analysis</h2>
+    {% if entry.analysis_json and entry.analysis_json.get('source') %}
+    <span class="badge mode">{{ entry.analysis_json.get('source') }}</span>
+    {% endif %}
+  </div>
+
+  {% if entry.analysis_json and entry.analysis_json.get('summary') %}
+  <p>{{ entry.analysis_json.get('summary') }}</p>
+  <div class="analysis-grid">
+    <div class="analysis-item">
+      <span>Sentiment</span>
+      <strong>{{ entry.analysis_json.get('sentiment') }}</strong>
+    </div>
+    <div class="analysis-item">
+      <span>Word count</span>
+      <strong>{{ entry.analysis_json.get('word_count') }}</strong>
+    </div>
+    <div class="analysis-item">
+      <span>Topics</span>
+      <strong>{{ entry.analysis_json.get('topics') | join(', ') }}</strong>
+    </div>
+  </div>
+  {% else %}
+  <p class="muted">No analysis yet. This runs a local heuristic; no external API key is used.</p>
+  <form method="post" action="/entries/{{ entry.id }}/analyze" class="inline-form">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <button class="btn btn-primary" type="submit">Run analysis</button>
+  </form>
+  {% endif %}
+</section>
+
+<div class="card">
+  <form method="post" action="/entries/{{ entry.id }}/delete" class="inline-form">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <button class="btn btn-ghost" type="submit">Delete this entry</button>
+  </form>
+  <p class="hint">Only the owner can delete this entry. The audit log records the action.</p>
+</div>
+{% endblock %}

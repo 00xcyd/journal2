@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Entries · Journal 2.0{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Private</p>
+    <h1>Your entries</h1>
+    <p class="muted">Only you can read, analyze, or delete these entries.</p>
+  </div>
+  <a class="btn btn-primary" href="/entries/new">New entry</a>
+</div>
+
+{% if entries %}
+<div class="entry-list">
+  {% for entry in entries %}
+  <article class="card entry-card">
+    <div class="entry-meta">
+      <span class="badge mode">{{ entry.created_at | dt }}</span>
+      {% if entry.analysis_json and entry.analysis_json.get('sentiment') %}
+      <span class="badge sev-low">{{ entry.analysis_json.get('sentiment') }}</span>
+      {% endif %}
+    </div>
+    <h2><a href="/entries/{{ entry.id }}">{{ entry.work }}</a></h2>
+    <div class="entry-section">
+      <h3>Struggle</h3>
+      <p class="muted">{{ entry.struggle }}</p>
+    </div>
+    <div class="entry-section">
+      <h3>Intention</h3>
+      <p class="muted">{{ entry.intention }}</p>
+    </div>
+    <div class="entry-actions">
+      <a class="btn btn-ghost" href="/entries/{{ entry.id }}">Open</a>
+      <form method="post" action="/entries/{{ entry.id }}/delete" class="inline-form">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <button class="btn btn-ghost" type="submit">Delete</button>
+      </form>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card empty">No entries yet. Create your first one.</div>
+{% endif %}
+{% endblock %}
